@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moorcheh · Edge Assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b101a;color:#e8edf7;font:15px/1.5 system-ui,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer} .shell{display:grid;grid-template-columns:285px minmax(0,1fr);height:100dvh}
+aside{background:#111827;border-right:1px solid #283246;padding:25px 20px;overflow:auto}
+.brand{font-size:24px;font-weight:750;letter-spacing:-1px}.brand span{color:#75a2ff}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#91a1bc;font-weight:650}
+.muted{color:#96a5bd;font-size:13px}.status{margin:22px 0;padding:12px;background:#192335;border:1px solid #2b374e;border-radius:12px}
+.line{display:flex;align-items:center;gap:9px;margin:5px 0;font-size:13px}.dot{width:9px;height:9px;border-radius:50%;background:#e6a44c}.dot.ok{background:#4adea0}
+.rule{height:1px;background:#2b3548;margin:22px 0}.source{padding:10px 0;border-bottom:1px solid #273247;font-size:13px;overflow-wrap:anywhere}
+.upload{display:block;text-align:center;padding:11px;border:1px dashed #5474b5;border-radius:9px;color:#a8c4ff;margin-top:14px;cursor:pointer}
+main{min-width:0;display:flex;flex-direction:column}.top{padding:20px 32px;border-bottom:1px solid #283246;display:flex;align-items:center;justify-content:space-between}
+.top strong{font-size:17px}.ghost{color:#b8c8e2;background:transparent;border:1px solid #34415a;padding:7px 13px;border-radius:8px}
+#scroll{flex:1;overflow:auto;padding:25px 32px}.inner{max-width:850px;margin:auto}
+.welcome{margin:clamp(20px,8vh,95px) 0 26px}.welcome h1{font-size:clamp(27px,4vw,42px);line-height:1.15;letter-spacing:-1.8px;margin:12px 0}.tag{display:inline-block;background:#182b50;color:#9cbcff;border-radius:20px;padding:5px 11px;font-size:12px}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.suggestions button{text-align:left;background:#151f30;border:1px solid #2b3952;color:#dce7fb;border-radius:12px;padding:14px}
+.suggestions button:hover,.ghost:hover{border-color:#7299ef}.msg{margin:15px 0;padding:15px 18px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#203661;margin-left:12%}.assistant{background:#151f30;border:1px solid #29364e;margin-right:5%}
+.meta{font-size:12px;color:#99accb;margin:5px 0}.refs{border-top:1px solid #30405a;padding-top:10px;margin-top:12px;font-size:13px;color:#b7c7e0}
+details{margin:6px 0}summary{cursor:pointer;color:#9bbcff}footer{border-top:1px solid #283246;padding:16px 32px 20px}
+.compose{max-width:850px;margin:auto;display:flex;gap:10px;background:#172235;border:1px solid #34435d;border-radius:14px;padding:10px;align-items:end}
+textarea{resize:none;flex:1;min-width:0;background:transparent;color:#f2f5ff;border:0;outline:0;padding:8px;min-height:42px;max-height:150px}
+.send{background:#376cff;color:white;border:0;border-radius:9px;padding:10px 17px;font-weight:650}.send:disabled{opacity:.5;cursor:wait}
+#notice{max-width:850px;margin:6px auto 0;color:#ffbd76;font-size:13px}
+@media(max-width:720px){.shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{padding:12px 16px;max-height:190px;border-bottom:1px solid #283246}.status{margin:8px 0}.rule{margin:10px 0}.top,#scroll,footer{padding:12px 16px}.suggestions{grid-template-columns:1fr}}
+/* Chat-first, light display mode */
+body{background:#f3f6fa;color:#192437}
+aside{background:#fff;border-color:#d8e1ed}
+.brand{color:#13253f}.brand span{color:#1268b3}
+.eyebrow,.muted,.meta{color:#5b6d84}
+.status{background:#f0f5fb;border-color:#d5e2f1}
+.rule{background:#d9e2ee}.source{border-color:#e0e7f0}
+.upload{color:#075da5;border-color:#78a7d2}
+main{background:#f3f6fa}
+.top{background:#075da5;color:white;border:0;padding:17px 30px;min-height:68px}
+.top strong{font-size:19px}.top-actions{display:flex;align-items:center;gap:10px}
+.ghost{color:inherit;border-color:#ffffff70}.ghost:hover{background:#ffffff20}
+.welcome{margin:clamp(20px,7vh,85px) 0 26px;text-align:center}
+.welcome h1{color:#142b46}.tag{background:#dcecff;color:#075da5}
+.suggestions button{background:white;color:#223b56;border-color:#d4dfec;box-shadow:0 2px 5px #193b6010}
+.msg{box-shadow:0 2px 5px #193b600b}
+.user{background:#d9ebff;color:#163b64;border-radius:16px 16px 3px 16px}
+.assistant{background:white;color:#192437;border-color:#d8e1ed;border-radius:16px 16px 16px 3px}
+.refs{border-color:#dbe4ef;color:#4d617c}summary{color:#075da5}
+footer{background:#fff;border-color:#d8e1ed}
+.compose{background:#f6f9fc;border-color:#c6d5e6}
+textarea{color:#192437}textarea::placeholder{color:#65768d}
+.send{background:#0768b8}.mic{display:grid;place-items:center;width:42px;height:42px;border:1px solid #c4d4e7;background:white;color:#075da5;border-radius:10px}
+.mic.recording{background:#b92536;color:white;border-color:#b92536;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px #c8374530}}
+.voice-option{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
+#voice-status{max-width:850px;margin:6px auto 0;color:#486582;font-size:13px}
+#notice{color:#a12b23}
+.shell{height:100dvh;grid-template-rows:minmax(0,1fr);overflow:hidden}
+main{min-height:0;overflow:hidden}
+#scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.top,footer{flex-shrink:0}
+@media(max-width:720px){.shell{grid-template-rows:auto minmax(0,1fr)}.top-actions{gap:4px}.voice-option{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand">Moorcheh<span> / Edge</span></div>
+  <div class="eyebrow">PC assistant prototype</div>
+  <div class="status"><div class="eyebrow">Local services</div><div class="line"><i id="edge-dot" class="dot"></i>Moorcheh Edge</div><div class="line"><i id="ollama-dot" class="dot"></i>Ollama</div><div id="models" class="muted"></div></div>
+  <div class="rule"></div>
+  <div class="eyebrow">Knowledge sources</div><div id="count" class="muted">Loading…</div>
+  <div id="sources"></div>
+  <label class="upload">+ Add PDF, TXT or MD<input id="file" type="file" accept=".pdf,.txt,.md" hidden></label>
+  <div class="muted" style="margin-top:10px">Files are indexed locally. Text PDFs are supported.</div>
+</aside>
+<main>
+  <header class="top"><strong>Edge chat assistant</strong><div class="top-actions"><label class="voice-option"><input id="speak" type="checkbox"> Read aloud</label><button class="ghost" id="reset">New chat</button></div></header>
+  <div id="scroll"><div class="inner" id="messages"></div></div>
+  <footer><form class="compose" id="form"><button class="mic" id="mic" type="button" aria-label="Start microphone" title="Start microphone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><textarea id="question" rows="1" placeholder="Ask about your local documents…" aria-label="Question"></textarea><button class="send" id="send">Send</button></form><div id="voice-status" role="status">Ready for text or voice input</div><div id="notice" role="status"></div></footer>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id), area=$('messages'), scroll=$('scroll');
+let history=[], busy=false;
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
+function nearBottom(){return scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<80}
+let followOutput=true;
+scroll.addEventListener('scroll',()=>{followOutput=nearBottom()});
+function bottom(force=false){if(force||followOutput)scroll.scrollTop=scroll.scrollHeight}
+function welcome(){
+  area.replaceChildren();
+  const w=el('div','welcome');w.append(el('span','tag','Local RAG workspace'),el('h1','','Ask your machine’s knowledge.'),el('div','muted','Search local manuals and fault records, then get an answer grounded in the retrieved sources.'));area.append(w);
+  const s=el('div','suggestions');
+  for(const q of ['What caused the low pressure on pump P-104?','Where are spare inlet filters stored?','What should a technician check for low hydraulic pressure?','What happened to pump P-105?']){
+    const b=el('button','',q);b.onclick=()=>{$('question').value=q;submit()};s.append(b);
+  }area.append(s);
+}
+async function json(url,opts){const r=await fetch(url,opts);const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);return d}
+async function refresh(){
+  try{const s=await json('/api/status');for(const k of ['edge','ollama'])$(k+'-dot').classList.toggle('ok',s[k]);$('models').textContent=s.chat_model+' · '+s.embed_model;$('mic').disabled=!s.local_speech;if(!s.local_speech)$('voice-status').textContent='Local speech unavailable. Start with the demo environment.'}
+  catch(e){$('notice').textContent=e.message}
+  try{const d=await json('/api/documents');$('count').textContent=d.sources.length+' sources · '+d.chunks+' chunks';$('sources').replaceChildren(...d.sources.map(x=>el('div','source',x)))}catch(e){$('notice').textContent=e.message}
+}
+async function submit(){
+  const q=$('question').value.trim();if(!q||busy)return;
+  if(!history.length)area.replaceChildren();
+  area.append(el('div','msg user',q));const box=el('div','msg assistant','');const answer=el('div','','Retrieving local context…');box.append(answer);area.append(box);bottom();
+  $('question').value='';busy=true;$('send').disabled=true;$('reset').disabled=true;$('notice').textContent='';followOutput=true;bottom(true);
+  let full='', ok=false;
+  try{
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,history})});
+    if(!res.ok){const d=await res.json();throw Error(d.error||res.statusText)}
+    const reader=res.body.getReader(), dec=new TextDecoder();let pending='';
+    while(true){const {value,done}=await reader.read();pending+=dec.decode(value||new Uint8Array(),{stream:!done});const lines=pending.split('\n');pending=lines.pop();
+      for(const line of lines){if(!line)continue;const d=JSON.parse(line);
+        if(d.type==='sources'){
+          answer.textContent='Generating answer…';
+          const refs=el('div','refs');refs.append(el('div','eyebrow','Retrieved sources'));
+          d.sources.forEach((s,i)=>{const det=el('details');det.append(el('summary','','['+(i+1)+'] '+s.name),el('div','muted',s.text));refs.append(det)});
+          box.append(refs,el('div','meta','Embedding: '+d.embedding_ms+' ms · Moorcheh search: '+d.retrieval_ms+' ms'));
+        }else if(d.type==='token'){full+=d.text;answer.textContent=full}
+        else if(d.type==='done'){ok=true;box.append(el('div','meta','First token: '+d.first_token_ms+' ms · Total: '+d.total_ms+' ms'))}
+        else if(d.type==='error')throw Error(d.error);
+      }bottom();if(done)break;
+    }
+    if(ok){history.push({role:'user',content:q},{role:'assistant',content:full});history=history.slice(-12);if($('speak').checked)readLocal(full)}
+  }catch(e){answer.textContent='Could not complete request: '+e.message}
+  finally{busy=false;$('send').disabled=false;$('reset').disabled=false;$('question').focus()}
+}
+$('form').onsubmit=e=>{e.preventDefault();submit()};
+function readLocal(text){
+  if(!('speechSynthesis' in window)){$('voice-status').textContent='Local speech output is unavailable.';return}
+  const voice=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith('en'));
+  if(!voice){$('voice-status').textContent='No local English voice is available in this browser.';return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=voice;speechSynthesis.speak(u);
+}
+let recorder=null, recordingStream=null, recordingTimer=null;
+$('mic').onclick=async()=>{
+  if(recorder&&recorder.state==='recording'){recorder.stop();return}
+  if(busy)return;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Microphone recording is unavailable in this browser.');
+    recordingStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const parts=[];recorder=new MediaRecorder(recordingStream);
+    recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    recorder.onstop=async()=>{
+      clearTimeout(recordingTimer);recordingStream.getTracks().forEach(t=>t.stop());
+      $('mic').classList.remove('recording');$('mic').setAttribute('aria-label','Start microphone');$('mic').disabled=true;$('voice-status').textContent='Transcribing locally…';
+      try{
+        const bytes=new Uint8Array(await new Blob(parts,{type:recorder.mimeType}).arrayBuffer());let bin='';
+        for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
+        const d=await json('/api/transcribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:btoa(bin)})});
+        $('question').value=d.text;$('voice-status').textContent=d.text?'Transcript ready. Review and send.':'No speech detected. Try again.';
+      }catch(e){$('voice-status').textContent=e.message}
+      finally{$('mic').disabled=false;$('question').focus()}
+    };
+    recorder.start();$('mic').classList.add('recording');$('mic').setAttribute('aria-label','Stop recording');$('voice-status').textContent='Listening… click the microphone to stop.';recordingTimer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},60000);
+  }catch(e){if(recordingStream)recordingStream.getTracks().forEach(t=>t.stop());$('voice-status').textContent=e.message}
+};
+$('question').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}};
+$('reset').onclick=()=>{if(busy)return;history=[];welcome();$('notice').textContent=''};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;$('notice').textContent='Indexing '+f.name+'…';
+  try{const bytes=new Uint8Array(await f.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    const d=await json('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.name,content:btoa(binary)})});$('notice').textContent='Indexed '+d.chunks+' chunks.';await refresh();
+  }catch(err){$('notice').textContent=err.message}finally{e.target.value=''}
+};
+welcome();refresh();
+</script>
+</body>
+</html>
